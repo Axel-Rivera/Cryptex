@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cryptex</title>
+  <meta name="description" content="Guarda un mensaje dentro de un cryptex y envía el link para que alguien intente abrirlo.">
+  <meta name="theme-color" content="#eee2c8">
+  <meta property="og:title" content="Cryptex">
+  <meta property="og:description" content="Un mensaje sellado te espera. ¿Puedes abrirlo?">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%235c451d' d='M1 4h14v8H1z'/%3E%3Cpath fill='%23c9a854' d='M0 5h1v6H0zM2 5h1v6H2zM13 5h1v6h-1zM15 5h1v6h-1z'/%3E%3Cpath fill='%23f6f0df' d='M4 5h2v6H4zM7 5h2v6H7zM10 5h2v6h-2z'/%3E%3Cpath fill='%231d1712' d='M4 7h2v2H4zM7 7h2v2H7zM10 7h2v2h-2z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jacquard+24&family=Jersey+15&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="stage" aria-hidden="true"></div>
+
+  <header>
+    <button class="marca" id="btn-inicio" data-i18n-label="goHome">Cryptex</button>
+    <div class="ajustes">
+      <button class="chico" id="btn-idioma"></button>
+      <button class="chico" id="btn-sonido"></button>
+    </div>
+  </header>
+
+  <main>
+    <section data-for="home" class="centro">
+      <h1>Cryptex</h1>
+      <p data-i18n="homeText"></p>
+      <div class="fila">
+        <button class="boton" id="btn-crear" data-i18n="create"></button>
+        <button class="boton claro" id="btn-abrir" data-i18n="open"></button>
+      </div>
+    </section>
+
+    <section data-for="create" class="lado">
+      <form id="form-crear" novalidate autocomplete="off">
+        <h2 tabindex="-1" data-i18n="createTitle"></h2>
+        <div class="campo">
+          <label for="clave" data-i18n="combo"></label>
+          <input id="clave" class="clave" maxlength="24" spellcheck="false" autocapitalize="characters" aria-describedby="clave-nota">
+          <small id="clave-nota" data-i18n="comboNote"></small>
+        </div>
+        <div class="campo">
+          <label for="mensaje" data-i18n="message"></label>
+          <textarea id="mensaje" rows="5" maxlength="600" aria-describedby="mensaje-cuenta"></textarea>
+          <small id="mensaje-cuenta"></small>
+        </div>
+        <div class="campo">
+          <span class="etiqueta" data-i18n="hints"></span>
+          <div id="pistas-form"></div>
+          <button type="button" class="enlace" id="btn-mas-pista" data-i18n="addHint"></button>
+        </div>
+        <p class="error" id="error-crear" role="alert"></p>
+        <button class="boton" id="btn-sellar" data-i18n="sealIt"></button>
+      </form>
+    </section>
+
+    <section data-for="sealed" class="lado">
+      <h2 tabindex="-1" data-i18n="sealedTitle"></h2>
+      <p data-i18n="sealedText"></p>
+      <div class="campo">
+        <label for="link" data-i18n="link"></label>
+        <input id="link" readonly>
+      </div>
+      <div class="fila">
+        <button class="boton" id="btn-copiar" data-i18n="copy"></button>
+        <button class="boton claro" id="btn-compartir" data-i18n="share" hidden></button>
+        <button class="boton claro" id="btn-probar" data-i18n="tryIt"></button>
+      </div>
+      <p class="nota" id="nota-local" data-i18n="localNote" hidden></p>
+      <p class="nota" data-i18n="keepNote"></p>
+    </section>
+
+    <section data-for="open" class="lado">
+      <form id="form-abrir" novalidate autocomplete="off">
+        <h2 tabindex="-1" data-i18n="openTitle"></h2>
+        <div class="campo">
+          <label for="pegar" data-i18n="pasteLink"></label>
+          <input id="pegar" spellcheck="false" autocapitalize="off">
+        </div>
+        <p class="error" id="error-abrir" role="alert"></p>
+        <button class="boton" data-i18n="goOpen"></button>
+      </form>
+    </section>
+
+    <section data-for="intro" class="centro">
+      <h2 class="grande" tabindex="-1" data-i18n="introTitle"></h2>
+      <p id="intro-texto"></p>
+      <button class="boton" id="btn-comenzar" data-i18n="begin"></button>
+    </section>
+
+    <section data-for="solve" class="consola">
+      <h2 class="oculto" tabindex="-1" data-i18n="solveTitle"></h2>
+      <div id="lectura" role="group" data-i18n-label="combo"></div>
+      <div class="fila">
+        <button class="boton" id="btn-tirar" data-i18n="pull"></button>
+        <button class="boton claro" id="btn-pista"></button>
+        <button class="boton claro" id="btn-centrar" data-i18n="straighten" hidden></button>
+      </div>
+      <div class="intentos"><span id="viales" aria-hidden="true"></span><span id="intentos-texto"></span></div>
+      <p id="aviso" role="status"></p>
+    </section>
+    <ol id="pistas" data-for="solve" data-i18n-label="hints"></ol>
+  </main>
+
+  <div id="velo" data-for="scroll" role="dialog" aria-modal="true" aria-labelledby="papiro-titulo">
+    <h2 class="oculto" id="papiro-titulo" tabindex="-1"></h2>
+    <div id="papiro-sitio"></div>
+    <div class="fila" id="papiro-acciones">
+      <button class="boton" id="btn-crear2" data-i18n="createMine"></button>
+      <button class="boton claro" id="btn-cerrar" data-i18n="closeAgain"></button>
+    </div>
+  </div>
+  <noscript>Esta página necesita JavaScript para mostrar el cryptex.</noscript>
+
+  <script src="js/sello.js"></script>
+  <script src="js/cryptex.js"></script>
+  <script src="js/musica.js"></script>
+  <script src="js/papiro.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
